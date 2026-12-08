@@ -1,5 +1,6 @@
 import { useSetAtom } from "jotai";
 
+import githubIcon from "../assets/github.svg";
 import { useLogin } from "../hooks/login";
 import { authStateAtom } from "../state/auth";
 
@@ -53,6 +54,15 @@ export function Header() {
               Disconnect
             </button>
           ) : null}
+          <a
+            aria-label="GitHub repository (opens in a new tab)"
+            className="btn btn-sm btn-square"
+            href="https://github.com/AFCMS/gameplay-stream-automation"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <img src={githubIcon} alt="" width={20} height={20} className="object-contain" />
+          </a>
         </div>
       </div>
     </header>
