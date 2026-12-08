@@ -2,6 +2,21 @@
   "name": "gameplay-stream-automation",
   "version": "0.0.0",
   "private": true,
+  "author": {
+    "name": "AFCMS",
+    "email": "afcm.contact@gmail.com",
+    "url": "https://afcms.dev"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AFCMS/gameplay-stream-automation.git"
+  },
+  "funding": [
+    {
+      "type": "github",
+      "url": "https://github.com/sponsors/AFCMS"
+    }
+  ],
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
