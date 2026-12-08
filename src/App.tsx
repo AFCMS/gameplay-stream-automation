@@ -7,6 +7,7 @@ import { Header } from "./components/Header";
 import { HelperPanel } from "./components/HelperPanel";
 import { OperationCard } from "./components/Operations";
 import { PlaylistEditor } from "./components/PlaylistEditor";
+import { orderPlaylistsByLastBroadcast } from "./domain/playlists";
 import { errorMessage, type BroadcastOperation, type ManagedPlaylist } from "./domain/types";
 import { authSessionFor } from "./services/auth";
 import { createBroadcastService, isUnfinished, withChannelLock } from "./services/broadcasts";
@@ -32,7 +33,7 @@ function Workspace({ channel }: { channel: ChannelSummary }) {
   const atomStore = useStore();
   const connected = auth.status === "authenticated";
   const importInput = useRef<HTMLInputElement>(null);
-  const [playlists, setPlaylists] = useState<ManagedPlaylist[]>([]);
+  const [storedPlaylists, setPlaylists] = useState<ManagedPlaylist[]>([]);
   const [operations, setOperations] = useState<BroadcastOperation[]>([]);
   const [selectedId, setSelectedId] = useState<string>();
   const [editor, setEditor] = useState<"create" | "import" | "edit">();
@@ -54,9 +55,7 @@ function Workspace({ channel }: { channel: ChannelSummary }) {
       libraryStore.operations(channel.id),
     ]);
 
-    setPlaylists(
-      savedPlaylists.sort((first, second) => first.seriesName.localeCompare(second.seriesName)),
-    );
+    setPlaylists(savedPlaylists);
     setOperations(savedOperations);
   }, [channel.id]);
 
@@ -66,11 +65,7 @@ function Workspace({ channel }: { channel: ChannelSummary }) {
     void Promise.all([libraryStore.playlists(channel.id), libraryStore.operations(channel.id)])
       .then(([savedPlaylists, savedOperations]) => {
         if (active) {
-          setPlaylists(
-            savedPlaylists.sort((first, second) =>
-              first.seriesName.localeCompare(second.seriesName),
-            ),
-          );
+          setPlaylists(savedPlaylists);
           setOperations(savedOperations);
           setLoading(false);
         }
@@ -87,6 +82,10 @@ function Workspace({ channel }: { channel: ChannelSummary }) {
     };
   }, [channel.id]);
 
+  const playlists = useMemo(
+    () => orderPlaylistsByLastBroadcast(storedPlaylists, operations),
+    [storedPlaylists, operations],
+  );
   const selected = playlists.find((playlist) => playlist.playlistId === selectedId) ?? playlists[0];
   const recentOperations = [...operations].sort((first, second) =>
     second.createdAt.localeCompare(first.createdAt),
