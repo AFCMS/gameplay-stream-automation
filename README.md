@@ -18,7 +18,7 @@ openssl rand -base64 32
 
 Configure `.dev.vars` with a Google OAuth **Web application** client's `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. Enable YouTube Data API v3 and register `http://localhost:5173/auth/callback` as an **authorized redirect URI**. Add your account as a consent-screen test user if needed. The app requests `https://www.googleapis.com/auth/youtube` using the server authorization code flow with offline access, OAuth state, and PKCE.
 
-Put the generated 32-byte base64 key in `COOKIE_ENCRYPTION_KEY`. Set `APP_ORIGIN=http://localhost:5173` in `.dev.vars` and the matching `VITE_APP_ORIGIN` in `.env`. Never put the client secret or encryption key in `VITE_*` variables. `.dev.vars` is ignored by Git; `.dev.vars.example` contains placeholders only.
+Put the generated 32-byte base64 key in `COOKIE_ENCRYPTION_KEY` in `.dev.vars`. Set `APP_ORIGIN=http://localhost:5173` in `.dev.vars` and the matching `VITE_APP_ORIGIN` in `.env`. Never put the client secret or encryption key in `VITE_*` variables. `.dev.vars` is ignored by Git; `.dev.vars.example` contains placeholders only.
 
 ```sh
 pnpm dev
@@ -63,28 +63,26 @@ Use **Export library** for backups; clearing browser data removes the library. B
 ## Preview and deploy
 
 ```sh
-pnpm build
+pnpm build --mode development
 pnpm preview
 ```
 
-Preview runs the built frontend and Worker together on `http://localhost:5173`; stop the development server first. Keep local origin settings in `.env` and `.dev.vars` for this check. The Cloudflare plugin copies local runtime secrets into the server build for preview; Wrangler does not deploy that secrets file. Do not upload the whole `dist/` directory to a static host.
+Preview runs the built frontend and Worker together on `http://localhost:5173`; stop the development server first. Preview uses the mode recorded in the build, so build in `development` mode to use the local OAuth settings. The Cloudflare Vite plugin reads local secrets from `.dev.vars.development` if present, or `.dev.vars` otherwise. It doesn't write those values into the deployment output.
 
 For production:
 
-1. Set `VITE_APP_ORIGIN` to the production HTTPS origin before building. Configure that custom domain on the Worker in Cloudflare, and register its `/auth/callback` URL in the Google OAuth client.
-2. Authenticate Wrangler and run `pnpm deploy`. This builds and deploys the frontend and Worker together.
-3. Set these runtime bindings with `pnpm exec wrangler secret put NAME`, or as secrets in Cloudflare's Variables and Secrets dashboard:
+1. The checked-in `.env.production` sets the HTTPS origin used by both the Worker and the Tampermonkey helper. If you use a custom domain, configure it on the Worker and override `VITE_APP_ORIGIN` in `.env.production.local` or in the build environment. Register the production origin's `/auth/callback` URL in the Google OAuth client configured in `cloudflare.config.ts`.
+2. Authenticate with `pnpm exec cf auth login`.
+3. Keep the two existing production secrets in the Worker's **Variables and Secrets** settings. For a first deployment, supply them in a separate, ignored dotenv file and pass it with `pnpm run deploy --secrets-file .dev.vars.production`. Use production values, not the contents of the local `.dev.vars`.
 
 | Binding                 | Production value                                                     |
 | ----------------------- | -------------------------------------------------------------------- |
-| `APP_ORIGIN`            | Exact HTTPS origin, without a trailing slash                         |
-| `GOOGLE_CLIENT_ID`      | Google Web application client ID                                     |
 | `GOOGLE_CLIENT_SECRET`  | That client's secret                                                 |
 | `COOKIE_ENCRYPTION_KEY` | A separate random 32-byte base64 key, kept stable across deployments |
 
-These bindings are separate from frontend build variables. Auth reports a configuration error until they are set; static assets and `/api/health` still work. Use distinct local and production encryption keys.
+For subsequent deployments, run `pnpm run deploy`. It builds the frontend and Worker and hands the `.cloudflare/output` build to `cf deploy --prebuilt`. Existing production secrets don't need to be supplied again.
 
-This targets **Workers with static assets**, using the [official Cloudflare Vite integration](https://developers.cloudflare.com/workers/vite-plugin/tutorial/), rather than Pages Functions. Use `wrangler deploy`, not `wrangler pages deploy`. The plugin generates `dist/client/` plus a Worker build and deployment configuration. `/auth/*` and `/api/*` run the Worker before SPA fallback, including browser navigation to the OAuth callback. No database or scheduled refresh job is needed.
+This targets **Workers with static assets** using the [Cloudflare Vite plugin v2](https://developers.cloudflare.com/workers/vite-plugin/v2-beta/). `/auth/*` and `/api/*` run the Worker before SPA fallback, including browser navigation to the OAuth callback. No database or scheduled refresh job is needed.
 
 The helper is emitted only into the frontend build. Reinstall it after changing its code or app origin. `worker/` contains the stateless OAuth backend; `src/services/auth.ts` manages in-memory browser authorization.
 

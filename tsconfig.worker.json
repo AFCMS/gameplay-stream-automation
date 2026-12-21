@@ -8,11 +8,12 @@
     "types": [],
     "skipLibCheck": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "moduleDetection": "force",
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["worker"]
+  "include": ["worker", "cloudflare.config.ts", ".cloudflare/types"]
 }

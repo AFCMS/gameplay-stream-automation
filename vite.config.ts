@@ -5,7 +5,7 @@ import { defineConfig } from "vite";
 
 import { buildTampermonkey } from "./plugins/build-tampermonkey.ts";
 
-export default defineConfig({
+export default defineConfig(({ command, isPreview }) => ({
   plugins: [react({ compiler: true }), cloudflare(), tailwindcss(), buildTampermonkey()],
   build: {
     chunkImportMap: true,
@@ -13,10 +13,10 @@ export default defineConfig({
   css: {
     transformer: "lightningcss",
   },
-  devtools: { enabled: false },
+  devtools: { enabled: command === "serve" && !isPreview },
   server: {
     headers: {
       "Cross-Origin-Opener-Policy": "unsafe-none",
     },
   },
-});
+}));

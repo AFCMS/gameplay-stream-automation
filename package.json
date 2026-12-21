@@ -27,7 +27,7 @@
     "test:watch": "vitest",
     "lint": "oxlint",
     "preview": "vite preview --host 127.0.0.1 --port 5173 --strictPort",
-    "deploy": "pnpm build && wrangler deploy"
+    "deploy": "pnpm build && cf deploy --prebuilt"
   },
   "dependencies": {
     "jotai": "^3.1.0",
@@ -35,30 +35,30 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^1.72.1",
+    "@cloudflare/vite-plugin": "^2.2.1",
     "@tailwindcss/vite": "^4.3.5",
-    "@types/node": "^26.6.11",
-    "@types/react": "^19.3.3",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/tampermonkey": "^5.5.0",
-    "@vitejs/devtools": "^0.9.1",
-    "@vitejs/devtools-oxc": "^0.9.1",
-    "@vitejs/devtools-rolldown": "^0.9.1",
-    "@vitejs/devtools-vite": "^0.9.1",
+    "@vitejs/devtools": "^0.9.2",
+    "@vitejs/devtools-oxc": "^0.9.2",
+    "@vitejs/devtools-rolldown": "^0.9.2",
+    "@vitejs/devtools-vite": "^0.9.2",
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/ui": "^5.1.2",
+    "cf": "^1.2.0",
     "daisyui": "^5.8.3",
     "fake-indexeddb": "^6.2.9",
-    "oxc-transform-react": "^0.158.0",
-    "oxfmt": "^0.82.0",
-    "oxlint": "^1.97.0",
-    "oxlint-tsgolint": "^7.0.2009",
-    "rolldown": "~1.4.0",
+    "oxc-transform-react": "^0.163.0",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "oxlint-tsgolint": "^7.1.2000",
+    "rolldown": "~1.5.1",
     "tailwindcss": "^4.3.5",
-    "typescript": "~7.0.2",
-    "vite": "^8.4.2",
-    "vitest": "^5.1.2",
-    "wrangler": "4.171.1"
+    "typescript": "~7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
   },
   "devEngines": {
     "packageManager": {
