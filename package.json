@@ -30,7 +30,7 @@
     "deploy": "pnpm build && cf deploy --prebuilt"
   },
   "dependencies": {
-    "jotai": "^3.1.0",
+    "jotai": "^3.1.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
